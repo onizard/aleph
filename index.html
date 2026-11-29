@@ -439,7 +439,9 @@ function close(said, exp) {
   return ratio(a, b) >= 0.7 || ratio(snd(a), snd(b)) >= 0.75;
 }
 // noms divins : on accepte la forme prononcée par respect (Élokim, Éloka)
-const HE_ALT = { 'אלהים': ['אלוקים', 'אלקים'], 'אלוה': ['אלוקה', 'אלוקא'] };
+const HE_ALT = { 'אלהים': ['אלוקים', 'אלקים'], 'אלוה': ['אלוקה', 'אלוקא'],
+  // mots très courts que la dictée confond avec un autre qui sonne presque pareil
+  'הן': ['חן', 'הנה'] };
 function heAlso(el, c) {
   if (!c.alsoHe || !c.alsoHe.length) return;
   const o = document.createElement('span'); o.className = 'aussi'; o.dir = 'ltr';
