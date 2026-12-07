@@ -406,11 +406,19 @@ function lev(a, b) {
 }
 // lettres qui se prononcent pareil en hébreu moderne : la transcription peut choisir l'une ou l'autre
 const SOUND = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ', 'ח': 'כ', 'ט': 'ת', 'ק': 'כ', 'ס': 'ש', 'ע': 'א', 'ו': '', 'י': '', 'ה': '' };
-const snd = w => /[א-ת]/.test(w) ? w.replace(/[א-ת]/g, ch => (ch in SOUND ? SOUND[ch] : ch)) : w;
+// le ו / י / ה en tête de mot se garde : c'est souvent une lettre de conjugaison ou un préfixe (יבוא ≠ בוא)
+const snd = w => /[א-ת]/.test(w) ? w.replace(/[א-ת]/g, (ch, i) => (i > 0 && w[i - 1] !== ' ' || !'ויה'.includes(ch)) && ch in SOUND ? SOUND[ch] : ch) : w;
 const ratio = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
 function wordOk(w, e) {
   if (w === e || snd(w) === snd(e)) return true;
   if (e.length <= 2) return false;
+  if (/[\u05d0-\u05ea]/.test(e)) {
+    // hébreu : une lettre de conjugaison en plus ou en moins change le sens (בוא « viens » ≠ יבוא « il viendra »,
+    // תלמד « tu apprendras » ≠ ילמד « il apprendra ») ; seuls les ו / י d'écriture (מאד / מאוד) sont tolérés
+    const mid = x => x[0] + x.slice(1).replace(/[וי]/g, '');
+    if (mid(w) === mid(e)) return true;
+    if (e.length <= 4 || w[0] !== e[0] && /[אתינבלהמוש]/.test(w[0] + e[0])) return false;
+  }
   return ratio(w, e) >= 0.67 || ratio(snd(w), snd(e)) >= 0.75;
 }
 function close(said, exp) {
